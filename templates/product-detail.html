@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+{% block head_title %}{{ object.title }} | Omkar Shop{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/store-ui.css' %}">{% endblock %}
+{% block content %}
+<main class="store-page">
+  <p class="store-back-link"><a href="{% url 'core:shop' %}">← Back to shop</a> / {{ object.category.title }}</p>
+  <section class="store-product-detail">
+    <div class="store-detail-image">{% if object.image %}<img src="{{ object.image.url }}" alt="{{ object.title }}">{% endif %}</div>
+    <div class="store-detail-copy">
+      <span class="store-eyebrow store-eyebrow-dark">{{ object.category.title }}</span>
+      <h1>{{ object.title }}</h1>
+      <div class="store-detail-price">{% if object.discount_price %}<del>${{ object.price|floatformat:2 }}</del><strong>${{ object.discount_price|floatformat:2 }}</strong>{% else %}<strong>${{ object.price|floatformat:2 }}</strong>{% endif %}</div>
+      <p class="store-detail-short">{{ object.description_short }}</p>
+      <p class="store-detail-description">{{ object.description_long }}</p>
+      <form method="post" action="{{ object.get_add_to_cart_url }}" class="store-detail-add-form">
+        {% csrf_token %}
+        <label for="quantity">Quantity</label>
+        <input id="quantity" type="number" name="quantity" min="1" max="20" value="1">
+        <button class="store-button store-button-dark" type="submit">Add to cart</button>
+      </form>
+      <div class="store-detail-meta"><span>SKU: {{ object.stock_no }}</span><span>Category: {{ object.category.title }}</span></div>
+    </div>
+  </section>
+  {% if related_items %}
+  <section class="store-featured-section">
+    <div class="store-section-heading"><div><span class="store-eyebrow store-eyebrow-dark">KEEP EXPLORING</span><h2>Related products</h2></div></div>
+    <div class="store-product-grid">{% for item in related_items %}{% include "partials/product_card.html" with item=item %}{% endfor %}</div>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

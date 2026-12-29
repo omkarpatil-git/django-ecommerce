@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block head_title %}Your cart | Omkar Shop{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/store-ui.css' %}">{% endblock %}
+{% block content %}
+<main class="store-page">
+  <div class="store-section-heading"><div><span class="store-eyebrow store-eyebrow-dark">YOUR BAG</span><h2>Shopping cart</h2></div><a class="store-text-link" href="{% url 'core:dashboard' %}">Continue shopping ↗</a></div>
+  {% if object and object.items.all %}
+    <div class="store-cart-panel">
+      <div class="table-responsive"><table class="table">
+        <thead><tr><th>Product</th><th>Unit price</th><th>Quantity</th><th>Line total</th><th></th></tr></thead>
+        <tbody>
+          {% for order_item in object.items.all %}
+          <tr>
+            <td><div class="d-flex align-items-center" style="gap:14px">{% if order_item.item.image %}<img src="{{ order_item.item.image.url }}" alt="{{ order_item.item.title }}" style="width:70px;height:82px;object-fit:cover;border-radius:10px">{% endif %}<a href="{{ order_item.item.get_absolute_url }}">{{ order_item.item.title }}</a></div></td>
+            <td>{% if order_item.item.discount_price %}${{ order_item.item.discount_price|floatformat:2 }}{% else %}${{ order_item.item.price|floatformat:2 }}{% endif %}</td>
+            <td><a href="{% url 'core:remove-single-item-from-cart' order_item.item.slug %}" aria-label="Decrease quantity">−</a> &nbsp;{{ order_item.quantity}}&nbsp; <a href="{% url 'core:add-to-cart' order_item.item.slug %}" aria-label="Increase quantity">+</a></td>
+            <td>{% if order_item.item.discount_price %}${{ order_item.get_total_discount_item_price|floatformat:2 }}{% else %}${{ order_item.get_total_item_price|floatformat:2 }}{% endif %}</td>
+            <td><a style="color:#a44" href="{% url 'core:remove-from-cart' order_item.item.slug %}">Remove</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      <div class="store-cart-footer"><span>Order total</span><strong>${{ object.get_total|floatformat:2 }}</strong></div>
+      <div class="d-flex flex-wrap justify-content-end" style="gap:10px;margin-top:18px"><a href="{% url 'core:checkout' %}" class="store-button store-button-dark">Proceed to checkout</a></div>
+    </div>
+  {% else %}
+    <div class="store-cart-panel"><div class="store-cart-empty"><div class="store-empty-icon">＋</div><div><strong>Your cart is empty.</strong><p>Explore the catalogue and add something you like.</p></div></div><a class="store-button store-button-dark" href="{% url 'core:shop' %}">Browse products</a></div>
+  {% endif %}
+</main>
+{% endblock content %}

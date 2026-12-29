@@ -1,0 +1,13 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3-journal
+static_root/
+*.log
+.DS_Store
+.idea/
+db.sqlite3
+media_root/uploads/
+media_root/user_uploads/

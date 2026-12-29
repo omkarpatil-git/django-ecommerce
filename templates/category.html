@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static %}
+{% block head_title %}{{ category_title }} | Omkar Shop{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/store-ui.css' %}">{% endblock %}
+{% block content %}
+<main class="store-page">
+  <a class="store-back-link" href="{% url 'core:shop' %}">← All products</a>
+  <section class="store-assistant-hero"><span class="store-eyebrow store-eyebrow-dark">SHOP BY CATEGORY</span><h1>{{ category_title }}</h1><p>{{ category_description }}</p></section>
+  <div class="store-category-pills" style="margin:10px 0 30px">{% for category_option in categories %}<a href="{{ category_option.get_absolute_url }}">{{ category_option.title }} ↗</a>{% endfor %}</div>
+  <section class="store-featured-section" style="margin-top:0"><div class="store-section-heading"><div><span class="store-eyebrow store-eyebrow-dark">{{ category_title|upper }}</span><h2>Explore this collection</h2></div><span class="store-muted">{{ items|length }} products</span></div>
+    <div class="store-product-grid">{% for item in items %}{% include "partials/product_card.html" with item=item %}{% empty %}<p class="store-muted">No active products in this category yet.</p>{% endfor %}</div>
+  </section>
+</main>
+{% endblock %}

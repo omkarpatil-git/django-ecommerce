@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% block head_title %}AI product assistant | Omkar Shop{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/store-ui.css' %}">{% endblock %}
+{% block content %}
+<main class="store-page store-assistant-page">
+  <section class="store-assistant-hero">
+    <a class="store-back-link" href="{% url 'core:dashboard' %}">← Back to dashboard</a>
+    <span class="store-eyebrow">OMKAR SHOP · PRODUCT ASSISTANT</span>
+    <h1>Tell us what you’re looking for.</h1>
+    <p>Share your style, occasion or product idea. The assistant compares your preferences with products already in this store and ranks the closest matches.</p>
+  </section>
+
+  <section class="store-preference-panel">
+    <form method="post" class="store-preference-form">
+      {% csrf_token %}
+      <div class="store-form-heading"><span class="store-step">01</span><div><h2>Your preferences</h2><p>More detail helps the product matcher find a better fit.</p></div></div>
+      <label for="preferences">What do you need?</label>
+      <textarea id="preferences" name="preferences" rows="3" maxlength="300" placeholder="Example: minimal office wear, breathable fabric, something comfortable for travel...">{{ preferences }}</textarea>
+      <div class="store-form-row">
+        <div><label for="category">Preferred category</label><select id="category" name="category"><option value="">Any category</option>{% for category in categories %}<option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>{{ category.title }}</option>{% endfor %}</select></div>
+        <div><label for="max_price">Maximum budget (USD)</label><input id="max_price" name="max_price" type="number" min="0" step="0.01" placeholder="e.g. 75" value="{{ max_price }}"></div>
+      </div>
+      <button class="store-button store-button-dark" type="submit">✦ Find my products</button>
+      <p class="store-form-note">Your answers are used to rank this shop’s catalogue. No third-party AI account is required.</p>
+    </form>
+    <aside class="store-assistant-aside"><div class="store-aside-spark">✦</div><h3>How the match works</h3><p>Category fit, product wording and budget are scored together. Each result explains why it was recommended, so you can judge the match yourself.</p><div class="store-aside-stat"><strong>Store-only</strong><span>Recommendations come from products available here.</span></div><div class="store-aside-stat"><strong>Preference-led</strong><span>You choose the style, category and budget.</span></div></aside>
+  </section>
+
+  {% if recommendations != None %}
+  <section class="store-recommendation-results">
+    <div class="store-section-heading"><div><span class="store-eyebrow store-eyebrow-dark">YOUR MATCHES</span><h2>Recommended for you</h2><p class="store-results-intro">Ranked using the preferences you submitted.</p></div></div>
+    {% if recommendations %}<div class="store-product-grid">{% for recommendation in recommendations %}{% include "partials/product_card.html" with item=recommendation.item match_reason=recommendation.reason %}{% endfor %}</div>{% else %}<p class="store-muted">No active products are available yet. Add products in the admin or run the catalogue setup command.</p>{% endif %}
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

@@ -1,0 +1,26 @@
+<article class="store-product-card">
+  <a class="store-product-image" href="{{ item.get_absolute_url }}">
+    {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.title }}">{% endif %}
+    {% if item.get_label_display %}<span class="store-product-tag">{{ item.get_label_display|title }}</span>{% endif %}
+  </a>
+  <div class="store-product-info">
+    <div class="store-product-category">{{ item.category.title }}</div>
+    <h3><a href="{{ item.get_absolute_url }}">{{ item.title }}</a></h3>
+    <p>{{ item.description_short }}</p>
+    {% if match_reason %}<div class="store-match-reason">{{ match_reason }}</div>{% endif %}
+    <div class="store-product-bottom">
+      <div class="store-price">
+        {% if item.discount_price %}
+          <strong>${{ item.discount_price|floatformat:2 }}</strong>
+          <del>${{ item.price|floatformat:2 }}</del>
+        {% else %}
+          <strong>${{ item.price|floatformat:2 }}</strong>
+        {% endif %}
+      </div>
+      <form method="post" action="{{ item.get_add_to_cart_url }}">
+        {% csrf_token %}
+        <button class="store-add-button" type="submit">Add to cart <span aria-hidden="true">+</span></button>
+      </form>
+    </div>
+  </div>
+</article>

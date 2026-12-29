@@ -1,0 +1,18 @@
+# Python 3.12 / Django 5.2 LTS baseline
+Django==5.2.20
+django-allauth>=65.3,<66
+django-crispy-forms>=2.3,<3
+crispy-bootstrap4>=2024.10
+django-countries>=7.6,<9
+Pillow>=10.1
+python-dotenv>=1,<2
+click>=8.1,<9
+
+# Payment SDK: the current application uses Stripe's legacy Charges API.
+# Keep this range as a compatibility bridge; migrate checkout to PaymentIntents
+# before upgrading Stripe SDK major versions or using this in production.
+stripe>=11,<13
+
+# Azure deployment only (not required for local SQLite development).
+psycopg[binary]>=3.2,<4
+django-storages[azure]>=1.14,<2

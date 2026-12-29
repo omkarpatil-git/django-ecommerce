@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+{% block head_title %}Your dashboard | Omkar Shop{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/store-ui.css' %}">{% endblock %}
+{% block content %}
+<main class="store-page">
+  <section class="store-dashboard-hero">
+    <div class="store-hero-copy">
+      <span class="store-eyebrow">YOUR SHOPPING SPACE</span>
+      <h1>Welcome back, {{ display_name }}.</h1>
+      <p>Explore pieces picked from the catalogue, keep track of your cart, or let the product assistant find your next favourite.</p>
+      <div class="store-hero-actions">
+        <a class="store-button store-button-light" href="{% url 'core:shop' %}">Explore the shop</a>
+        <a class="store-button store-button-glass" href="{% url 'core:recommendations' %}">✦ Ask AI to find products</a>
+      </div>
+    </div>
+    <div class="store-hero-art" aria-hidden="true">
+      <div class="store-art-orbit store-orbit-one"></div>
+      <div class="store-art-orbit store-orbit-two"></div>
+      <div class="store-art-bag">O</div>
+      <div class="store-art-caption">STYLE, MADE SIMPLE</div>
+    </div>
+  </section>
+
+  <section class="store-dashboard-grid">
+    <div class="store-section-heading">
+      <div><span class="store-eyebrow store-eyebrow-dark">YOUR CART</span><h2>Ready when you are</h2></div>
+      <a class="store-text-link" href="{% url 'core:order-summary' %}">View full cart ↗</a>
+    </div>
+    <div class="store-cart-panel">
+      {% if active_order and active_order.items.all %}
+        <div class="store-cart-list">
+          {% for line in active_order.items.all %}
+            <div class="store-cart-line">
+              {% if line.item.image %}<img src="{{ line.item.image.url }}" alt="{{ line.item.title }}">{% endif %}
+              <div class="store-cart-line-copy"><strong>{{ line.item.title }}</strong><span>{{ line.quantity }} × ${% if line.item.discount_price %}{{ line.item.discount_price|floatformat:2 }}{% else %}{{ line.item.price|floatformat:2 }}{% endif %}</span></div>
+              <a class="store-remove-link" href="{% url 'core:remove-single-item-from-cart' line.item.slug %}" aria-label="Remove one {{ line.item.title }}">−</a>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="store-cart-footer"><span>Cart subtotal</span><strong>${{ active_order.get_total|floatformat:2 }}</strong></div>
+        <a class="store-button store-button-dark store-full-button" href="{% url 'core:order-summary' %}">Review cart and checkout</a>
+      {% else %}
+        <div class="store-cart-empty"><div class="store-empty-icon">＋</div><div><strong>Your cart is waiting for its first pick.</strong><p>Add a product below and it will appear here the next time you sign in.</p></div></div>
+        <a class="store-button store-button-dark store-full-button" href="{% url 'core:shop' %}">Browse products</a>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="store-category-section">
+    <div class="store-section-heading"><div><span class="store-eyebrow store-eyebrow-dark">SHOP BY CATEGORY</span><h2>Find your section</h2></div></div>
+    <div class="store-category-pills">
+      {% for category in categories %}<a href="{{ category.get_absolute_url }}">{{ category.title }} <span>↗</span></a>{% empty %}<span class="store-muted">Run the catalogue setup command to add categories.</span>{% endfor %}
+    </div>
+  </section>
+
+  <section class="store-featured-section">
+    <div class="store-section-heading"><div><span class="store-eyebrow store-eyebrow-dark">THE CURRENT EDIT</span><h2>Products to explore</h2></div><a class="store-text-link" href="{% url 'core:shop' %}">Shop all products ↗</a></div>
+    <div class="store-product-grid">
+      {% for item in featured_items %}{% include "partials/product_card.html" with item=item %}{% empty %}<p class="store-muted">No active products yet. Run <code>python manage.py seed_catalog</code> to load the demo catalogue.</p>{% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}
